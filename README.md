@@ -11,6 +11,8 @@ SMTP server.
 - Retries temporary network and SMTP server failures.
 - Supports mandatory STARTTLS (normally port 587) or implicit TLS/SSL (normally port 465).
 - Encrypts the SMTP password with a non-exportable key in Android Keystore.
+- Optionally encrypts SMS content on receipt using the recipient's OpenPGP public key and sends
+  standards-compatible PGP/MIME (including automatic decryption in Proton Mail).
 - Provides a test-email button.
 
 Signal, WhatsApp, webhook, and manual email-compose forwarding have been removed.
@@ -32,6 +34,18 @@ or newer and Android SDK 35.
 4. Leave implicit TLS unchecked for STARTTLS/port 587, or enable it for TLS/port 465.
 5. Tap **Save and send test email**.
 6. Enable automatic forwarding and save.
+
+### Optional Proton Mail end-to-end encryption
+
+1. In Proton Mail, export the public key for the exact recipient address from **Settings → All
+   settings → Encryption and keys**.
+2. Enable **End-to-end encrypt for Proton Mail (OpenPGP)** in this app and paste the complete
+   armored public key block.
+3. Save and send a test email. Proton Mail should decrypt it automatically.
+
+Encryption happens before the SMS is placed in WorkManager's persistent queue. If encryption fails,
+the app does not send a plaintext fallback. Email routing metadata remains visible, so encrypted
+messages use a generic subject that does not reveal the SMS sender.
 
 Gmail, Outlook, and many other providers reject ordinary account passwords from SMTP clients.
 Use an app password where supported. The SMTP server must present a certificate valid for its

@@ -35,9 +35,17 @@ class MainActivity : AppCompatActivity() {
         }
         binding.testButton.setOnClickListener {
             if (save()) {
+                val pgpEnabled = binding.pgpSwitch.isChecked
+                val testBody = if (pgpEnabled) {
+                    OpenPgp.encryptToArmored(
+                        "SMTP and OpenPGP are configured correctly.",
+                        binding.publicKeyInput.text?.toString().orEmpty()
+                    )
+                } else "SMTP is configured correctly."
                 val data = Data.Builder()
                     .putString("sender", "SMS Forwarder")
-                    .putString("body", "SMTP is configured correctly.")
+                    .putString("body", testBody)
+                    .putBoolean("pgpEncrypted", pgpEnabled)
                     .putLong("receivedAt", System.currentTimeMillis())
                     .putInt("subscriptionId", -1)
                     .putBoolean("test", true)
@@ -59,6 +67,8 @@ class MainActivity : AppCompatActivity() {
         binding.fromInput.setText(p.getString("from_address", ""))
         binding.recipientInput.setText(p.getString("recipient", ""))
         binding.sslSwitch.isChecked = p.getBoolean("implicit_ssl", false)
+        binding.pgpSwitch.isChecked = p.getBoolean("pgp_enabled", false)
+        binding.publicKeyInput.setText(p.getString("pgp_public_key", ""))
         if (SecretStore.getPassword(this) != null) {
             binding.passwordLayout.hint = "SMTP password (saved; leave blank to keep)"
         }
@@ -73,6 +83,8 @@ class MainActivity : AppCompatActivity() {
         val password = binding.passwordInput.text?.toString().orEmpty()
         val from = binding.fromInput.text?.toString()?.trim().orEmpty()
         val recipient = binding.recipientInput.text?.toString()?.trim().orEmpty()
+        val pgpEnabled = binding.pgpSwitch.isChecked
+        val publicKey = binding.publicKeyInput.text?.toString()?.trim().orEmpty()
 
         var valid = true
         if (host.isBlank() || host.contains("://")) {
@@ -99,6 +111,14 @@ class MainActivity : AppCompatActivity() {
             binding.recipientLayout.error = "Enter a valid recipient address"
             valid = false
         }
+        if (pgpEnabled) {
+            try {
+                OpenPgp.validatePublicKey(publicKey)
+            } catch (e: Exception) {
+                binding.publicKeyLayout.error = e.message ?: "Invalid OpenPGP public key"
+                valid = false
+            }
+        }
         if (!valid) return false
 
         ForwardingConfig.prefs(this).edit()
@@ -109,6 +129,8 @@ class MainActivity : AppCompatActivity() {
             .putString("from_address", from)
             .putString("recipient", recipient)
             .putBoolean("implicit_ssl", binding.sslSwitch.isChecked)
+            .putBoolean("pgp_enabled", pgpEnabled)
+            .putString("pgp_public_key", publicKey)
             .apply()
         if (password.isNotBlank()) {
             SecretStore.savePassword(this, password)
@@ -126,6 +148,7 @@ class MainActivity : AppCompatActivity() {
         binding.passwordLayout.error = null
         binding.fromLayout.error = null
         binding.recipientLayout.error = null
+        binding.publicKeyLayout.error = null
     }
 
     private fun updateStatus() {

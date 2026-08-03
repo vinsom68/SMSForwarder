@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true">
@@ -75,8 +76,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="SMTP password or app password"
-            app:endIconMode="password_toggle"
-            xmlns:app="http://schemas.android.com/apk/res-auto">
+            app:endIconMode="password_toggle">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/passwordInput"
                 android:layout_width="match_parent"
@@ -117,6 +117,28 @@
             android:layout_height="wrap_content"
             android:text="Implicit TLS/SSL (normally port 465)" />
 
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/pgpSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="End-to-end encrypt for Proton Mail (OpenPGP)" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/publicKeyLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Recipient's armored OpenPGP public key"
+            app:helperText="Export the public key for the exact recipient address from Proton Mail settings.">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/publicKeyInput"
+                android:layout_width="match_parent"
+                android:layout_height="160dp"
+                android:gravity="top|start"
+                android:inputType="textMultiLine|textNoSuggestions"
+                android:scrollbars="vertical" />
+        </com.google.android.material.textfield.TextInputLayout>
+
         <Button
             android:id="@+id/grantButton"
             android:layout_width="match_parent"
@@ -146,7 +168,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="Security: TLS is always required. Your SMTP password is encrypted using Android Keystore and cannot be exported from the device. Many providers require an app password."
+            android:text="Security: TLS is always required. The SMTP password is protected by Android Keystore. With OpenPGP enabled, SMS content is encrypted before it is queued; email routing metadata remains visible."
             android:textAppearance="?attr/textAppearanceBodySmall" />
     </LinearLayout>
 </ScrollView>

@@ -23,7 +23,8 @@ android {
     packaging {
         resources.excludes += setOf(
             "META-INF/NOTICE.md",
-            "META-INF/LICENSE.md"
+            "META-INF/LICENSE.md",
+            "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
         )
     }
 
@@ -40,4 +41,5 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation("com.sun.mail:android-mail:1.6.7")
     implementation("com.sun.mail:android-activation:1.6.7")
+    implementation("org.bouncycastle:bcpg-jdk18on:1.84")
 }
